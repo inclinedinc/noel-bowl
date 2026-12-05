@@ -1,2 +1,7 @@
-scores.json
+# Server-managed files (differ per environment, contain server paths or credentials)
+.htaccess
+.htpasswd
+default.php
+robots.txt
+contact-config.php
 .DS_Store

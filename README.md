@@ -1,23 +1,9 @@
-# Noel Bowl
+# noelkhertzog.com (redesign, staging build)
 
-A 16-bit ice cream catching game in memory of Noel K. Hertzog (1944 – 2013).
-Live at https://noelkhertzog.com/noel-bowl/
+Static HTML/CSS/JS rebuild of the Noel K. Hertzog Memorial Scholarship Fund website.
+This branch is the website only (not the Noel Bowl game, which lives on `main`). Never merge it into `main`.
 
-## Files
-- `index.html` – the whole game (HTML, CSS and JavaScript in one file)
-- `heads.png` – Noel's pixel head, 3 tilt frames facing left
-- `portrait.png` – title screen head
-- `noel-memorial.jpg` – portrait for the In Memory screen
-- `scores.php` – public leaderboard; keeps scores in `scores.json` (not in git)
-- `tools/make_head.py` – rebuilds `heads.png` from `tools/noel_head_full.png`
-
-## Deploy
-The repo is cloned on Hostinger into `public_html/noel-bowl/` of noelkhertzog.com.
-After pushing to `main`, run Hostinger's
-"Deploy website Git repository" for that directory (or press Deploy in
-hPanel → Git) to pull the new commit. Only that folder changes; the
-WordPress site is not touched. `scores.json` is not tracked, so pulls keep
-the leaderboard. To wipe the leaderboard, delete `scores.json` on the server.
-
-## Run locally
-`php -S localhost:8000` in this folder, then open http://localhost:8000/
+- Pages keep the old WordPress URLs (`/about-the-fund/`, `/events/2014-golf-tournament/`, ...).
+- Images: WebP at 320/480/768/1024/1440 px wide in `images/`, served with `srcset` and lazy loading.
+- Contact form posts to `contact.php`; the recipient address goes in `contact-config.php` on the server (not in git).
+- This build carries `noindex` meta tags for staging; the production build drops them.
