@@ -12,8 +12,8 @@ Live at https://noelkhertzog.com/noel-bowl/
 - `tools/make_head.py` – rebuilds `heads.png` from `tools/noel_head_full.png`
 
 ## Deploy
-The repo is cloned on Hostinger into `public_html/noel-bowl/` of noelkhertzog.com
-(hosting user `u703967031`). After pushing to `main`, run Hostinger's
+The repo is cloned on Hostinger into `public_html/noel-bowl/` of noelkhertzog.com.
+After pushing to `main`, run Hostinger's
 "Deploy website Git repository" for that directory (or press Deploy in
 hPanel → Git) to pull the new commit. Only that folder changes; the
 WordPress site is not touched. `scores.json` is not tracked, so pulls keep
