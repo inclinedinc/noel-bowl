@@ -146,7 +146,7 @@ addEventListener('resize',resize);resize();
 
 const runAmt=()=>clamp(Math.abs(noel.vx)/60,0,1);
 const bobOf=()=>{const r=runAmt();return Math.round(-Math.abs(Math.sin(noel.ph))*3*r-(r<0.2?(Math.sin(T*3)>0.6?1:0):0))};
-const HEAD=48,BT=-47-HEAD-11,BW=42;
+const HEAD=48,BT=-50-HEAD-11,BW=42;
 function stackTop(){const k=noel.stack.length;return k?BT-9-(k-1)*8+1:BT}
 function bowl(c,cx,top){for(let i=0;i<9;i++){const w=BW-2*Math.floor(i/2),x0=cx-w/2;
  if(i===0||i===8){c.fillStyle='#8e1426';c.fillRect(x0+1,top+i,w-2,1);continue}
@@ -162,13 +162,13 @@ function drawNoel(c){
  add(-12,-21+bob,24,3,'#2b2320');add(-2,-21+bob,4,3,'#c9c9c9');
  add(-6,-46+bob,5,2,'#e3ecf7');add(1,-46+bob,5,2,'#e3ecf7');add(-4,-44+bob,3,1,'#e3ecf7');add(1,-44+bob,3,1,'#e3ecf7');
  add(0,-43+bob,1,7,SHIRT2);add(-1,-40+bob,1,1,'#fff');add(-1,-37+bob,1,1,'#fff');
- add(-3,-50+bob,6,4,SKIN);
+ add(-6,-55+bob,12,10,SKIN);add(3,-55+bob,3,10,'#c98a64');add(-6,-55+bob,12,2,'#c98a64');
  c.fillStyle='rgba(42,22,14,.25)';c.fillRect(X-14,Y-1,28,2);
  const pass=ps=>{for(const p of ps){c.fillStyle=p[4];c.fillRect(p[0],p[1],p[2],p[3])}};
  pass(parts);parts.length=0;
  drawHead(c,X,Y+bob,run);
  const ab=Math.round(Math.sin(ph)*1.5*run),hx=BW/2-3;
- for(const sd of[-1,1]){line(sd*11,-41+bob,sd*15,-46+bob,5,SHIRT);line(sd*15,-47+bob,sd*(hx+6),-64+bob+ab*sd,3,SKIN);line(sd*(hx+6),-64+bob+ab*sd,sd*hx,BT+10+bob,3,SKIN);add(sd*hx-2,BT+6+bob,5,5,SKIN)}
+ for(const sd of[-1,1]){const ex=sd*(hx+7),ey=-64+bob+ab*sd,SK2='#c98a64';line(sd*16,-49+bob,ex,ey,5,SK2);line(ex,ey,sd*hx,BT+10+bob,5,SK2);line(sd*16-sd,-49+bob,ex-sd,ey,3,SKIN);line(ex-sd,ey,sd*hx-sd,BT+10+bob,3,SKIN);line(sd*11,-41+bob,sd*16,-48+bob,7,SHIRT);line(sd*12,-42+bob,sd*16,-47+bob,3,'#cfdced');add(sd*hx-3,BT+5+bob,6,6,SK2);add(sd*hx-3+(sd<0?1:0),BT+5+bob,5,5,SKIN)}
  pass(parts);
  n.stack.forEach((f,i)=>c.drawImage(FL[f].img,X-8+Math.round(Math.sin(T*6+i)*run*(i>0)),Y+bob+BT-9-i*8));
  bowl(c,X,Y+bob+BT);
@@ -186,7 +186,7 @@ function drawHead(c,X,Yb,run){
  const fr=sw>0.35?0:sw<-0.35?2:1,hb=Math.round(-Math.abs(Math.sin(noel.ph+0.7))*2*run);
  const J=Math.round(jaw*7),x0=-Math.floor(fw/2),top=-fh,sp=span?span[fr]:[8,fw-8];
  const img=yuckT>0&&sick?sick:face,shk=yuckT>0?(Math.floor(T*20)%2?1:-1):0;
- c.save();c.translate(X+shk,Yb-46+hb);if(noel.dir>0)c.scale(-1,1);
+ c.save();c.translate(X+shk,Yb-49+hb);if(noel.dir>0)c.scale(-1,1);
  c.drawImage(img,fr*fw,MY,fw,fh-MY,x0,top+MY,fw,fh-MY);
  for(let i=0;i<fw;i++){const L=Math.round(J*(1-0.6*i/(fw-1)));
   if(L>0&&i>=sp[0]&&i<=sp[1]){c.fillStyle='#3a0f12';c.fillRect(x0+i,top+MY-L,1,L);
@@ -243,7 +243,7 @@ function update(dt){
    if(n.stack.length>=5){score+=50;sfx.sundae();burst(n.x,catchY-30,40);n.stack=[];if(lives<MAXL){lives++;pop(n.x,catchY-36,'SUNDAE! +♥','#d7263d')}else pop(n.x,catchY-36,'SUNDAE! +50','#d7263d')}
    const nl=1+Math.floor(caught/10);if(nl>level){level=nl;if(level>=3&&level%2)bonusNext=true;else{sfx.level();pop(LW/2,LH*0.38,'LEVEL '+level,'#d7263d')}}
   }
-  const hy=GY+bobOf()-46,mouthTop=hy-40,mouthBot=hy-4;
+  const hy=GY+bobOf()-49,mouthTop=hy-40,mouthBot=hy-4;
   if(!o.done&&o.hz&&o.y+o.h>=mouthTop&&o.y<=mouthBot&&Math.abs(o.x-n.x)<10+o.w/2){
    o.done=1;yuckT=1.2;eatT=0;score=Math.max(0,score-25);sfx.yuck();shake=0.25;pop(n.x,mouthTop-6,'YUCK! -25','#2f6b20');
    for(let i=0;i<6;i++)parts.push({x:n.x+(Math.random()-0.5)*20,y:mouthTop-4,vx:(Math.random()-0.5)*30,vy:-40-Math.random()*30,c:'#6bb04a',life:0.9});
@@ -257,7 +257,7 @@ function update(dt){
    if(!o.hz){splats.push({x:o.x,f:o.f,life:1});lives--;shake=0.3;sfx.miss();if(lives<=0){hud();end();return}}}
  }
  items=items.filter(o=>!o.done);hud();
- {const hy=GY+bobOf()-46,bb=GY+bobOf()+BT+9;const near=items.some(o=>o.y>bb&&o.y<hy-4&&Math.abs(o.x-n.x)<30+o.w/2);
+ {const hy=GY+bobOf()-49,bb=GY+bobOf()+BT+9;const near=items.some(o=>o.y>bb&&o.y<hy-4&&Math.abs(o.x-n.x)<30+o.w/2);
   let tgt=near?1:0;if(yuckT>0){yuckT-=dt;tgt=0.45}else if(eatT>0){eatT-=dt;tgt=eatT>0.4?1:eatT>0.3?0:eatT>0.2?0.6:eatT>0.1?0:0.4}
   jaw+=(tgt-jaw)*Math.min(1,dt*(tgt>jaw?18:30))}
  if(bonusNext){bonusNext=false;trans=3;for(const o of items){if(!o.done)burst(o.x,o.y+o.h/2,5)}items=[]}
