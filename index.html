@@ -70,7 +70,7 @@ h2{font-size:22px}
 <ul class="legend" id="legend"></ul>
 <button class="big" id="go">PLAY</button>
 <p class="row"><button id="hs1">HIGH SCORES</button><button id="mem1">IN MEMORY OF NOEL</button></p>
-<p class="how">Drag, move the mouse or use the arrow keys. If a scoop slips past the bowl, run into it and Noel will eat it. Five scoops make a sundae and win back a heart. You have five hearts. Miss a scoop or catch a vegetable in the bowl and you lose one. If a vegetable hits Noel in the face, he eats it, and that costs 25 points. Every other level brings a bonus round: sort the sprinkles by color before the clock runs out.</p>
+<p class="how">Drag, move the mouse or use the arrow keys. If a scoop slips past the bowl, run into it and Noel will eat it. Five scoops make a sundae and win back a heart. You have five hearts. Miss a scoop or catch a vegetable in the bowl and you lose one. If a vegetable hits Noel in the face, he eats it, and that costs 25 points. After every third level comes a bonus round: sort the sprinkles by color before the clock runs out.</p>
 </div></div>
 <div class="ov" id="over" hidden><div class="card">
 <h2>GAME OVER</h2><div class="score" id="fs">0</div><p class="ded" id="best"></p>
@@ -241,7 +241,7 @@ function update(dt){
    if(o.hz){lives--;shake=0.35;sfx.yuck();pop(n.x,catchY-8,'YUCK!','#2f6b20');if(n.stack.length){burst(n.x,catchY,8);n.stack.pop()}if(lives<=0){hud();end();return}continue}
    const f=FL[o.f];n.stack.push(o.f);score+=f.pts;caught++;sfx.catch(f.pts);pop(n.x,catchY-10,'+'+f.pts);
    if(n.stack.length>=5){score+=50;sfx.sundae();burst(n.x,catchY-30,40);n.stack=[];if(lives<MAXL){lives++;pop(n.x,catchY-36,'SUNDAE! +♥','#d7263d')}else pop(n.x,catchY-36,'SUNDAE! +50','#d7263d')}
-   const nl=1+Math.floor(caught/10);if(nl>level){level=nl;if(level>=3&&level%2)bonusNext=true;else{sfx.level();pop(LW/2,LH*0.38,'LEVEL '+level,'#d7263d')}}
+   const nl=1+Math.floor(caught/10);if(nl>level){level=nl;if(level>1&&(level-1)%3===0)bonusNext=true;else{sfx.level();pop(LW/2,LH*0.38,'LEVEL '+level,'#d7263d')}}
   }
   const hy=GY+bobOf()-49,mouthTop=hy-40,mouthBot=hy-4;
   if(!o.done&&o.hz&&o.y+o.h>=mouthTop&&o.y<=mouthBot&&Math.abs(o.x-n.x)<10+o.w/2){
@@ -251,7 +251,7 @@ function update(dt){
   if(!o.done&&!o.hz&&o.y+o.h>=mouthTop&&o.y<=mouthBot&&Math.abs(o.x-n.x)<14+o.w/2){
    o.done=1;eatT=0.55;const f=FL[o.f];score+=f.pts;caught++;sfx.munch();pop(n.x,mouthTop-6,'YUM! +'+f.pts,'#d7263d');
    for(let i=0;i<8;i++)parts.push({x:n.x+(n.dir<0?-8:8),y:hy-10,vx:(Math.random()-0.5)*70,vy:-30-Math.random()*50,c:f.b||f.rb[i%5],life:0.8});
-   const nl=1+Math.floor(caught/10);if(nl>level){level=nl;if(level>=3&&level%2)bonusNext=true;else{sfx.level();pop(LW/2,LH*0.38,'LEVEL '+level,'#d7263d')}}
+   const nl=1+Math.floor(caught/10);if(nl>level){level=nl;if(level>1&&(level-1)%3===0)bonusNext=true;else{sfx.level();pop(LW/2,LH*0.38,'LEVEL '+level,'#d7263d')}}
   }
   if(!o.done&&o.y>GY-2){o.done=1;
    if(!o.hz){splats.push({x:o.x,f:o.f,life:1});lives--;shake=0.3;sfx.miss();if(lives<=0){hud();end();return}}}
