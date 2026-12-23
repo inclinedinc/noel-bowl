@@ -365,7 +365,7 @@ function startSplit(){
   [RISE,()=>{scene.cap='OH BOY!';sfx.level()}],
   [TOSS-0.35,()=>{scene.cap='SPOON TOO SMALL!'}],
   [TOSS,()=>sfx.whee()],
-  ...ROWS.slice(1).map((_,i)=>[EAT+(i+1)*(ROWT+RET)-RET,()=>{scene.cap='DING!';beep(2093,0.5,'triangle',0.12);beep(4186,0.35,'sine',0.05)}]),
+  ...ROWS.slice(1).map((_,i)=>[EAT+(i+1)*(ROWT+RET)-RET+0.05,()=>{scene.cap='DING!';beep(2093,0.5,'triangle',0.12);beep(4186,0.35,'sine',0.05)}]),
   [FULL+0.3,()=>{scene.cap='...'}],
   [BURP,()=>{scene.cap='BUUUURP!';shake=0.6;sfx.burp()}],
   [BURP+1,()=>{scene.cap='EXCUSE ME!'}],
