@@ -404,13 +404,18 @@ function drawScene(c){
  jaw=j;noel.dir=dir;
  const fat=t<FULL?ease((t-EAT)/(FULL-EAT)):1-0.18*ease((t-BURP)/0.7),SK2='#c98a64';
  const limb=(ax,ay,bx,by,w,col)=>{const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);c.fillStyle=col;for(let i=0;i<=n;i++)c.fillRect(Math.round(ax+(bx-ax)*i/n-w/2),Math.round(ay+(by-ay)*i/n-w/2),w,w)};
- const arm=(sd,ex,ey,hx,hy)=>{const sx=X+sd*15,sy=Math.min(Y-41,cy-17);limb(sx,sy,ex,ey,6,SK2);limb(ex,ey,hx,hy,5,SK2);limb(sx,sy,ex-1,ey-1,4,SKIN);limb(ex-1,ey-1,hx-1,hy-1,3,SKIN);limb(X+sd*10,sy,X+sd*16,sy+2,8,SHIRT);dot(c,hx-4,hy-3,7,7,SK2);dot(c,hx-4,hy-3,6,6,SKIN)};
- const torso=()=>{dot(c,X-6,Y-55,12,11,SKIN);dot(c,X+3,Y-55,3,11,SK2);
-  for(let y=Y-46;y<cy;y++){const d=(y-(Y-24))/17,w=24+Math.round(fat*32*Math.sqrt(Math.max(0,1-d*d)));dot(c,X-w/2,y,w,1,SHIRT);dot(c,X+w/2-5,y,5,1,SHIRT2);if(d>-0.6&&d<0.1&&fat>0.4)dot(c,X-w/2+4,y,3,1,'#dbe6f2')}
-  for(const[dy,w]of[[-47,28],[-46,34],[-45,38]])dot(c,X-w/2,Y+dy,w,1,SHIRT);dot(c,X-20,Y-44,40,9,SHIRT);dot(c,X+15,Y-44,5,9,SHIRT2);dot(c,X-18,Y-43,2,6,'#dbe6f2');dot(c,X-19,Y-35,7,1,SHIRT2);dot(c,X+13,Y-35,7,1,SHIRT2);
+ const arm=(sd,ex,ey,hx,hy)=>{const sx=X+sd*20,sy=Math.min(Y-41,cy-17);limb(sx,sy,ex,ey,6,SK2);limb(ex,ey,hx,hy,5,SK2);limb(sx,sy,ex-1,ey-1,4,SKIN);limb(ex-1,ey-1,hx-1,hy-1,3,SKIN);limb(X+sd*14,sy,X+sd*21,sy+2,9,SHIRT);dot(c,hx-4,hy-3,7,7,SK2);dot(c,hx-4,hy-3,6,6,SKIN)};
+ const torso=()=>{const B=t>=EAT-0.3?Math.min(Y,cy+4):Y; // shoulders stay up while his head goes down
+  dot(c,X-6,B-55,12,11,SKIN);dot(c,X+3,B-55,3,11,SK2);
+  for(let y=B-46;y<cy;y++){const d=(y-(B-24))/17,w=34+Math.round(fat*22*Math.sqrt(Math.max(0,1-d*d)));dot(c,X-w/2,y,w,1,SHIRT);dot(c,X+w/2-5,y,5,1,SHIRT2);if(d>-0.6&&d<0.1&&fat>0.4)dot(c,X-w/2+4,y,3,1,'#dbe6f2')}
+  // arms hang straight down at his sides, behind the food, unless he is using them
+  const busy=t>=RISE+0.35&&t<EAT-0.3,end=Math.min(cy,B-13);
+  if(t<FULL+0.4)for(const sd of[-1,1]){if(sd>0&&busy)continue;const ax=X+(sd<0?-26:20);dot(c,ax,B-36,6,Math.max(0,end-B+36),SKIN);dot(c,ax+4,B-36,2,Math.max(0,end-B+36),SK2);
+   if(end<cy){const h=Math.min(7,cy-end);dot(c,ax-1,end,8,h,SKIN);dot(c,ax+5,end,2,h,SK2)}}
+  for(const[dy,w]of[[-47,34],[-46,42],[-45,48]])dot(c,X-w/2,B+dy,w,1,SHIRT);dot(c,X-26,B-44,52,11,SHIRT);dot(c,X+21,B-44,5,11,SHIRT2);dot(c,X-24,B-43,2,8,'#dbe6f2');dot(c,X-26,B-33,8,1,SHIRT2);dot(c,X+18,B-33,8,1,SHIRT2);
   // napkin tucked in his collar
-  for(let i=0;i<15;i++){const w=i<9?18:18-(i-8)*3;if(w>0){dot(c,X-w/2,Y-46+i,w,1,'#ffffff');dot(c,X+w/2-2,Y-46+i,2,1,'#d3dbe6')}}
-  if(s.messy){dot(c,X-5,Y-41,3,2,'#e8304a');dot(c,X+2,Y-38,3,2,'#5c2c14');dot(c,X-2,Y-36,2,2,'#ffd23f')}};
+  for(let i=0;i<15;i++){const w=i<9?18:18-(i-8)*3;if(w>0){dot(c,X-w/2,B-46+i,w,1,'#ffffff');dot(c,X+w/2-2,B-46+i,2,1,'#d3dbe6')}}
+  if(s.messy){dot(c,X-5,B-41,3,2,'#e8304a');dot(c,X+2,B-38,3,2,'#5c2c14');dot(c,X-2,B-36,2,2,'#ffd23f')}};
  const mess=()=>{const L=Math.round(jaw*5),f=noel.dir<0?1:-1;for(const[x,y,w,h,col]of[[-15,-63,7,3,'#ffffff'],[-12,-65,4,2,'#ffffff'],[-3,-62,5,2,'#ffffff'],[5,-66,4,3,'#ffd23f'],[-17,-72,3,3,'#5c2c14'],[9,-75,3,2,'#e8304a'],[-6,-79,4,3,'#ffffff']])dot(c,X+(f>0?x:-x-w),Y+y-L+1,w,h,col)};
  // peeking out from behind the counter while the split is being built
  const peek=t>1.9&&t<3?[-1,Math.sin((t-1.9)/1.1*3.14)]:t>3.5&&t<4.6?[1,Math.sin((t-3.5)/1.1*3.14)]:null;
