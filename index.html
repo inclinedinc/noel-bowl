@@ -43,6 +43,7 @@ h2{font-size:22px}
 .legend .split span{display:flex;justify-content:center;gap:10px;align-items:flex-end}
 .legend .split canvas,#split canvas{width:auto;height:auto;image-rendering:pixelated}
 #split{position:fixed;top:62px;left:10px;display:flex;gap:5px;align-items:center;background:#fff;border:3px solid var(--choc);padding:4px 6px;box-shadow:3px 3px 0 var(--choc);pointer-events:none}
+@media (orientation:landscape) and (max-height:480px){#split{position:static;flex:none}}
 #split[hidden]{display:none}
 #split canvas{opacity:.28;filter:grayscale(1)}
 #split canvas.on{opacity:1;filter:none}
@@ -71,8 +72,7 @@ h2{font-size:22px}
 @media (prefers-reduced-motion:reduce){.big:active{transform:none}}
 </style></head><body>
 <canvas id="game" aria-label="Game: move Noel to catch falling ice cream"></canvas>
-<div class="hud"><span class="pill" id="sc">0</span><span class="pill" id="lv" aria-label="Lives"></span><span class="sp"></span><button id="snd" aria-label="Sound on or off">SND</button><button id="pz" aria-label="Pause">II</button></div>
-<div id="split" role="img" aria-label="Banana split ingredients" hidden></div>
+<div class="hud"><span class="pill" id="sc">0</span><span class="pill" id="lv" aria-label="Lives"></span><div id="split" role="img" aria-label="Banana split ingredients" hidden></div><span class="sp"></span><button id="snd" aria-label="Sound on or off">SND</button><button id="pz" aria-label="Pause">II</button></div>
 <button id="skip" hidden>SKIP</button>
 <div class="ov" id="start"><div class="card">
 <img class="portrait" src="portrait.png" alt="Noel">
@@ -151,7 +151,10 @@ const minX=()=>18,maxX=()=>LW-18;
 
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- P=Math.max(2,Math.round(Math.min(H/240,W/150)));LW=Math.ceil(W/P);LH=Math.ceil(H/P);GY=LH-Math.max(14,Math.round(LH*0.09));
+ const oW=LW,oG=GY;P=Math.max(2,Math.round(Math.min(H/240,W/150)));
+ // Sideways phone layout: zoom out so there is always open sky above Noel's bowl (whole device pixels keep the art crisp)
+ if(W>H&&H<=480)P=Math.min(P,Math.max(1,Math.floor(H/210*dpr)/dpr));
+ LW=Math.ceil(W/P);LH=Math.ceil(H/P);GY=LH-Math.max(14,Math.round(LH*0.09));
  for(const c of[lo1,lo2,bgc]){c.width=LW;c.height=LH}
  const b=bgc.getContext('2d');
  b.fillStyle='#fff1dc';b.fillRect(0,0,LW,LH);
@@ -162,9 +165,19 @@ function resize(){
  b.fillStyle=O;b.fillRect(0,GY-13,LW,1);
  for(let y=GY,r=0;y<LH;y+=8,r++)for(let x=0,c=0;x<LW;x+=8,c++){b.fillStyle=(r+c)%2?'#3a2a2a':'#fff1dc';b.fillRect(x,y,8,8)}
  b.fillStyle=O;b.fillRect(0,GY,LW,1);
- noel.x=clamp(noel.x||LW/2,minX(),maxX());
+ noel.x=clamp((noel.x||LW/2)*(oW?LW/oW:1),minX(),maxX());
+ if(oW&&(oW!==LW||oG!==GY))refit(LW/oW,oG);
 }
-addEventListener('resize',resize);resize();
+// After a rotation, keep everything in play at the same relative spot; heights are measured against the bowl
+function refit(kx,oG){
+ const top=-109,fy=y=>y<oG+top?y*(GY+top)/(oG+top):y-oG+GY;
+ tx=null;
+ for(const o of items){o.x=clamp(o.x*kx,minX(),maxX());o.y=fy(o.y+o.h)-o.h}
+ for(const a of[pops,parts,splats])for(const p of a){p.x*=kx;if(p.y!=null)p.y=fy(p.y)}
+ if(bonus){bonus.held=null;layJars(bonus.jars);const k=(sprBot()-SPRTOP)/(Math.max(SPRTOP+20,oG-52)-SPRTOP);
+  for(const q of bonus.list){q.x=q.ox=clamp(q.ox*kx,10,LW-10);q.y=q.oy=SPRTOP+(q.oy-SPRTOP)*k}}
+}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));resize();
 
 const runAmt=()=>clamp(Math.abs(noel.vx)/60,0,1);
 const bobOf=()=>{const r=runAmt();return Math.round(-Math.abs(Math.sin(noel.ph))*3*r-(r<0.2?(Math.sin(T*3)>0.6?1:0):0))};
@@ -445,11 +458,13 @@ function drawScene(c){
   for(const sd of[-1,1])if(t>=GULP)arm(sd,X+sd*33,Y-50,X+sd*36,Y-84+cheer*sd);else arm(sd,X+sd*34,Y-26,X+sd*17,Y-21-pat*sd)}
 }
 
+const SPRTOP=48,sprBot=()=>Math.max(SPRTOP+20,GY-52);
+function layJars(jars){const nc=jars.length,jw=Math.min(70,Math.floor((LW-8)/nc)),x0=Math.floor((LW-jw*nc)/2);jars.forEach((j,i)=>{j.x=x0+i*jw+2;j.w=jw-4})}
 function startBonus(){
  items=[];parts=[];
  const nc=Math.min(5,4+Math.floor(bonusN/2)),cnt=Math.min(40,24+6*bonusN);bonusN++;
- const jw=Math.min(70,Math.floor((LW-8)/nc)),jx0=Math.floor((LW-jw*nc)/2),jars=SPR.slice(0,nc).map((c,i)=>({c,x:jx0+i*jw+2,w:jw-4,n:0}));
- const top=48,bot=Math.max(top+20,GY-52),list=[];
+ const jars=SPR.slice(0,nc).map(c=>({c,n:0}));layJars(jars);
+ const top=SPRTOP,bot=sprBot(),list=[];
  for(let i=0;i<cnt;i++){let x,y,t=0;do{x=10+Math.random()*(LW-20);y=top+Math.random()*(bot-top);t++}while(t<40&&list.some(q=>Math.abs(q.x-x)<10&&Math.abs(q.y-y)<10));list.push({x,y,ox:x,oy:y,c:i%nc,o:Math.floor(Math.random()*4)})}
  bonus={t:45,intro:2.5,list,jars,held:null,sel:null,dn:null,earned:0,left:cnt,per:cnt/nc};
  state='bonus';sfx.level();hud();
