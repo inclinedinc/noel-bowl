@@ -264,6 +264,10 @@ function levelUp(){const nl=1+Math.floor(caught/10);if(nl<=level)return;level=nl
 function burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,c:SPR[i%SPR.length],life:1})}}
 const pop=(x,y,t,col)=>pops.push({x,y,t,col:col||O,life:1});
 
+// green face, tongue out: every vegetable that lands, in the bowl or in his mouth
+function yuckFace(){const top=GY+bobOf()-89;yuckT=1.2;eatT=0;
+ for(let i=0;i<6;i++)parts.push({x:noel.x+(Math.random()-0.5)*20,y:top-4,vx:(Math.random()-0.5)*30,vy:-40-Math.random()*30,c:'#6bb04a',life:0.9})}
+
 function update(dt){
  const n=noel,speed=Math.max(150,LW*0.9);
  const kd=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
@@ -282,7 +286,7 @@ function update(dt){
   const bowlBot=GY+bobOf()+BT+9,reach=o.hz?BW/2-6+o.w*0.3:BW/2+o.w/2-2;
   if(!o.done&&o.y+o.h>=catchY-3&&o.y<=bowlBot&&Math.abs(o.x-n.x)<reach){
    o.done=1;
-   if(o.hz){lives--;shake=0.35;sfx.yuck();pop(n.x,catchY-8,'YUCK!','#2f6b20');if(n.stack.length){burst(n.x,catchY,8);n.stack.pop()}if(lives<=0){hud();end();return}continue}
+   if(o.hz){yuckFace();lives--;shake=0.35;sfx.yuck();pop(n.x,catchY-8,'YUCK!','#2f6b20');if(n.stack.length){burst(n.x,catchY,8);n.stack.pop()}if(lives<=0){hud();end();return}continue}
    if(o.ing!=null){collect(o,n.x,catchY-8);continue}
    const f=FL[o.f];n.stack.push(o.f);score+=f.pts;caught++;sfx.catch(f.pts);pop(n.x,catchY-10,'+'+f.pts);
    if(n.stack.length>=5){score+=50;sfx.sundae();burst(n.x,catchY-30,40);n.stack=[];if(lives<MAXL){lives++;pop(n.x,catchY-36,'SUNDAE! +♥','#d7263d')}else pop(n.x,catchY-36,'SUNDAE! +50','#d7263d')}
@@ -290,8 +294,7 @@ function update(dt){
   }
   const hy=GY+bobOf()-49,mouthTop=hy-40,mouthBot=hy-4;
   if(!o.done&&o.hz&&o.y+o.h>=mouthTop&&o.y<=mouthBot&&Math.abs(o.x-n.x)<10+o.w/2){
-   o.done=1;yuckT=1.2;eatT=0;score=Math.max(0,score-25);sfx.yuck();shake=0.25;pop(n.x,mouthTop-6,'YUCK! -25','#2f6b20');
-   for(let i=0;i<6;i++)parts.push({x:n.x+(Math.random()-0.5)*20,y:mouthTop-4,vx:(Math.random()-0.5)*30,vy:-40-Math.random()*30,c:'#6bb04a',life:0.9});
+   o.done=1;yuckFace();score=Math.max(0,score-25);sfx.yuck();shake=0.25;pop(n.x,mouthTop-6,'YUCK! -25','#2f6b20');
    continue}
   if(!o.done&&!o.hz&&o.y+o.h>=mouthTop&&o.y<=mouthBot&&Math.abs(o.x-n.x)<14+o.w/2){
    o.done=1;eatT=0.55;if(o.ing!=null){sfx.munch();collect(o,n.x,mouthTop-4);continue}const f=FL[o.f];score+=f.pts;caught++;sfx.munch();pop(n.x,mouthTop-6,'YUM! +'+f.pts,'#d7263d');
@@ -492,7 +495,9 @@ function finishBonus(all){let extra=0;if(all){extra=Math.ceil(bonus.t)*10;score+
 let last=performance.now();
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(state!=='pause'){T+=dt;
-  if(state==='title'||state==='over'){const v=Math.cos(T*0.7)*LW*0.3*0.7;noel.vx=v;noel.x=clamp(LW/2+Math.sin(T*0.7)*LW*0.3,minX(),maxX());noel.ph+=Math.abs(v)*dt/9;if(Math.abs(v)>8)noel.dir=Math.sign(v)}
+  if(state==='title'||state==='over'){const v=Math.cos(T*0.7)*LW*0.3*0.7;noel.vx=v;noel.x=clamp(LW/2+Math.sin(T*0.7)*LW*0.3,minX(),maxX());noel.ph+=Math.abs(v)*dt/9;if(Math.abs(v)>8)noel.dir=Math.sign(v);
+   // a last-heart vegetable: let the yuck face finish, then close his mouth
+   yuckT=Math.max(0,yuckT-dt);jaw+=((yuckT>0?0.45:0)-jaw)*Math.min(1,dt*18)}
   else if(state==='bonus')updBonus(dt);
   else if(state==='scene')updScene(dt);
   else update(dt);
